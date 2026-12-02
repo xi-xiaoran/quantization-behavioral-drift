@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #SBATCH --partition=YOUR_PARTITION
-#SBATCH --nodelist=NODE_H200NODE_A100NODE_A100
+#SBATCH --nodelist=NODE_H200,NODE_A100,NODE_A100
 #SBATCH --nodes=1
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
