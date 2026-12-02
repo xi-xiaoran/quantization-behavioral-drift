@@ -1,0 +1,49 @@
+{
+  "module": "18_decision_aware_bases",
+  "version": "v1",
+  "date": "2026-11-23",
+  "fixed_before_any_result": true,
+  "question": "Does the dependence of shared-direction recovery on readout reuse survive when the shared basis is built for decisions instead of state variance?",
+  "relation_to_module_17": "Module 17 measured coverage with a variance-ordered PCA basis of full-precision states. Module 18 re-collects the same final-site cells (5 models x 4 perturbations x 9 conditions) with the unchanged Module-17 code and evaluates two decision-aware shared bases, a basis-free spectrum of decision axes, and an independent replicate of the label pools. No Module-17 number is reused as a Module-18 result.",
+  "grid": {
+    "units": "20 = 5 models x {gptq, awq, rtn, noise}",
+    "decision_aware_cells": "9 conditions per unit: Letters, Shared, Pool-5, Pool-20, Pool-80, Pool-200, Open, Digit, Non-digit (Digit/Non-digit not applicable for Llama-8B)",
+    "independent_pool_cells": "Pool-20b and Pool-200b per unit: same single-token nouns, independent seeded order, independent per-row draws",
+    "site": "input of the final block",
+    "cells": 220
+  },
+  "bases": {
+    "cross_fitting": "a changed row in fold f is patched with a basis fitted on changed rows of the other four folds",
+    "gradient_basis_G": "right singular vectors of the stack of unit-normalised gradients of all candidate logit differences (K-1 per row; 1 per full-vocabulary row) of the training-fold changed rows, taken on the model being patched at its own state, ordered by singular value. Gradient source follows the Module-17 finite-difference rule (fallback to full-precision gradients, source recorded).",
+    "difference_basis_D": "right singular vectors of the uncentred stack of state differences of the training-fold changed rows, ordered by singular value",
+    "pca_reference": "Module-17 fold-local pooled PCA basis, rank 16 and endpoint"
+  },
+  "measures": {
+    "patch": "projection of the row's state difference on the first r basis directions; eligible only if the fold's basis has at least r directions",
+    "ranks": {"forward": [2, 4, 8, 16, 32, 64, 128, 256], "reverse": [4, 16, 64, 256], "plus": "the full fitted basis"},
+    "coverage": "Cov_r^B = macro-over-task transfer rate with the first r directions of basis B divided by the PCA endpoint transfer rate of the same cell and direction (common reference for all bases)",
+    "R80": "smallest rank at which Cov_r^B >= 0.8, log-interpolated on the rank grid; if not reached by rank 256 it is recorded as censored and treated as 512 in rank tests",
+    "axis_geometry": "participation ratio, r90 and mean pairwise squared cosine of the unit decision axes of changed rows, where the axis is the gradient of z[perturbed prediction] - z[full-precision prediction] on the full-precision model at its own state"
+  },
+  "hypotheses_forward_primary": {
+    "H7": "Cov_16^B(Shared) - Cov_16^B(Pool-200) > 0 in at least 17 of 20 units, separately for B = G and B = D.",
+    "H8": "Spearman correlation between pool size (5, 20, 80, 200) and R80^B is positive in at least 16 of 20 units, separately for B = G and B = D.",
+    "H9": "Cov_16^B(Letters) >= 0.80 in at least 18 of 20 units and Cov_16^B(Open) <= 0.50 in at least 16 of 20 units, separately for B = G and B = D.",
+    "H10": "The participation ratio of decision axes increases with pool size (positive Spearman correlation over Pool-5, 20, 80, 200) in at least 16 of 20 units.",
+    "H11": "Independent pools: Cov_16(Pool-20b) - Cov_16(Pool-200b) > 0 with the PCA basis in at least 17 of 20 units, and the mean absolute difference between each replicate and its Module-18 original (Pool-20b vs Pool-20, Pool-200b vs Pool-200) is at most 0.10.",
+    "H12_sanity": "PCA Coverage_16 of the 9 decision-aware conditions differs from the Module-17 value by at most 0.03 in at least 90% of cells."
+  },
+  "reverse_direction": "reported for H7 and H9 at the reverse rank grid; must agree in sign for the same claims",
+  "consequences_fixed_in_advance": {
+    "if_H7_and_H8_hold_for_both_bases": "the paper states that the dependence on readout reuse is not specific to variance-ordered bases, and reports the decision-aware ranks alongside the PCA ranks",
+    "if_H9_open_fails_for_either_basis": "the paper restricts its dimensionality statements to variance-ordered bases, reports the decision-aware result in the main text, and removes the statement that open-vocabulary changes have no short shared basis",
+    "if_H7_or_H8_fails_for_either_basis": "the title and abstract are changed from 'determines' to a statement about the sensitivity of PCA-based recovery to the answer format",
+    "if_H11_fails": "the pool-size result is reported as specific to the original label inventory"
+  },
+  "analysis_rules": {
+    "aggregation": "as Module 17: rates per task within cell, mean over tasks, ratios of means",
+    "ci": "2000 bootstrap resamples of changed rows within cell",
+    "minimum_flips": "cells with fewer than 100 changed decisions are reported but excluded from unit-level tests",
+    "no_reruns_on_result": "cells are rerun only after technical failure"
+  }
+}

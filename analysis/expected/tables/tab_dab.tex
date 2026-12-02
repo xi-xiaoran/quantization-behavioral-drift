@@ -1,0 +1,17 @@
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & Axis & \multicolumn{3}{c}{\cov{}} & \multicolumn{3}{c}{$R_{80}$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Condition & PR & PCA & Gradient & Difference & PCA & Gradient & Difference \\
+\midrule
+Letters & 2.7 & 0.98 & 1.00 & 0.93 & 4 & 2 & 7 \\
+Shared & 2.4 & 0.88 & 0.99 & 0.93 & 6 & 2 & 7 \\
+Pool-5 & 4.2 & 0.94 & 0.95 & 0.89 & 4 & 3 & 12 \\
+Pool-20 & 19.9 & 0.74 & 0.83 & 0.40 & 16 & 15 & 64 \\
+Pool-80 & 72.6 & 0.37 & 0.37 & 0.24 & 62 & 53 & $>$256 \\
+Pool-200 & 148.6 & 0.27 & 0.24 & 0.21 & 138 & 126 & $>$256 \\
+Open & 166.8 & 0.15 & 0.34 & 0.21 & 1049 & $>$256 & $>$256 \\
+Digit & 15.6 & 0.71 & 0.88 & 0.37 & 43 & 10 & $>$256 \\
+Non-digit & 99.2 & 0.21 & 0.43 & 0.23 & 584 & 210 & $>$256 \\
+\bottomrule
+\end{tabular}

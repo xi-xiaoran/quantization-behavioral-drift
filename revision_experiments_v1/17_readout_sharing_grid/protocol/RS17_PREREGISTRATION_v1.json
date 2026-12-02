@@ -1,0 +1,91 @@
+{
+  "module": "17_readout_sharing_grid",
+  "version": "v1",
+  "frozen_before_any_result": true,
+  "date": "2026-11-16",
+  "thesis_under_test": "The number of global representation directions needed to recover perturbation-induced decision changes is governed by whether readout coordinates are reused across samples. Local cardinality controls local dimensionality; coordinate reuse controls global sharing.",
+  "relation_to_module_16": "Module 16 (2 models x GPTQ, 1 layer) confirmed E1 and, for Mistral, E2; Qwen sharedwords was intermediate (0.766). Module 17 is the full-factorial replication/extension requested by the audit: 5 models x 4 perturbation sources, a label-pool dose axis, open-vocabulary rows, a local-readout control, a non-oracle correction, a depth profile, and legacy-protocol gates. Module 16 results are not re-used as Module 17 data.",
+
+  "grid": {
+    "models": {"qwen25_7b_instruct": [14, 21, 27], "qwen25_14b_instruct": [24, 36, 47], "llama31_8b_instruct": [16, 24, 31],
+               "mistral7b_instruct_v03": [16, 24, 31], "mistral_nemo_instruct_2407": [20, 30, 39]},
+    "primary_layer": "last listed layer (final-block input, as Modules 11/16)",
+    "perturbations": {
+      "gptq": "GPTQ W4A16 g128, C4 calibration; frozen Stage-2A script re-run against a redirected registry",
+      "awq": "AWQ W4A16 g128, C4 calibration; frozen AWQ formal script re-run against a redirected registry",
+      "rtn": "RTN W4 g128 asymmetric fake-quant on every nn.Linear in decoder blocks; frozen script (deterministic)",
+      "noise": "FP weights + Gaussian noise per nn.Linear in decoder blocks with ||E||_F = ||W_rtn - W_fp||_F (fixed seeds); a non-quantization perturbation of matched size"
+    },
+    "units": "20 model x perturbation units",
+    "cells": "225 (protocol/RS17_CELL_REGISTRY_v1.tsv); 70 Slurm jobs, one FP/perturbed model pair per job"
+  },
+
+  "protocol": {
+    "v2_primary": "fixed-choice template with real newlines (the frozen JSON stores a literal backslash-n) and tokenizer special tokens added (BOS for Llama/Mistral/Nemo; none for Qwen). Open-vocabulary and E1 rows get the same BOS prefix.",
+    "v1_legacy": "frozen Module-11 protocol (no special tokens, literal backslash-n), used only by the 15 GATE cells",
+    "execution": "contiguous source-order blocks of 8, right padding, zero patches replayed without hooks, in-place addition at active rows only, zero-patch identity gate on FP and perturbed side"
+  },
+
+  "experiments": {
+    "GATE": "5 models x {gptq, awq, rtn}, v1, letters, collection only. FP predictions must match frozen Module-11 behaviour (mismatch <= 1.5%: hard gate; failure = code/protocol error, job fails). Perturbed-side mismatch is reported as the functional identity of the re-quantized checkpoint (soft).",
+    "E2": "fixed-choice PIQA (all), ARC-Challenge (all), HellaSwag[:3000], SQuAD2-answerability[:3000]; only the option labels change. Arms: letters (A-E); sharedwords (5 fixed nouns, fixed order: maximal coordinate reuse); poolM, M in {5, 20, 80, 200} (each row's labels drawn without replacement from a fixed per-tokenizer sub-pool of M single-token nouns: reuse decreases with M). Decision = argmax over the row's candidate label tokens.",
+    "E1": "GSM8K teacher-forced solution positions, gold next token a single digit (digit) vs containing no digit (nondigit), <= 6 per problem per arm, equal N per arm; full-vocabulary top-1. Only for tokenizers that split numbers into single digits (decided by the rows stage; others written as not_applicable).",
+    "O": "open-vocabulary teacher-forced rows: frozen GSM8K, LAMBADA, TriviaQA, first 3000 rows each; full-vocabulary top-1.",
+    "D_depth": "GPTQ only, 5 models x 2 earlier layers x {letters, sharedwords, pool200}."
+  },
+
+  "methods": {
+    "basis": "fold-local plain pooled PCA of FP states at the site (training folds only, equal task weighting), endpoint rank k95",
+    "rankR": "projection of delta = h_FP - h_Q on the top-R basis directions, R in {1,...,2048}; eligible only if k95 >= R",
+    "endpoint": "projection on the full k95 basis",
+    "full_delta": "unprojected delta",
+    "rank16_nm": "rank-16 projection rescaled to the endpoint projection norm",
+    "rand16": "16 random directions inside the k95 basis, norm-matched to rank16 (3 seeds)",
+    "readout_local": "projection of delta on the span of the site gradients of z_c - z_c0 for the row's own candidates (K-1 directions; open vocabulary: 1 direction, FP-vs-Q top token). Gradients are taken on the side being patched; a directional finite-difference check (step 0.25||delta||, ratio in [0.5, 2] for >= 2/3 of checked rows) guards against quantized kernels without a faithful backward path, falling back to FP-model gradients (source recorded).",
+    "lincorr": "non-oracle correction: cross-fitted affine reduced-rank ridge map from the patched side's own state to delta (fitted on all rows of the other folds), ranks {16, 64, 256}, plus bias-only; damage = prediction change rate on 1000 fixed non-flip rows",
+    "coverage16": "rank16 transfer / endpoint transfer on natural flips (forward: +P on Q; reverse: -P on FP)",
+    "saved": "causal.pt (all patched predictions), collection_states.pt, bases.pt, summary.json"
+  },
+
+  "hypotheses": {
+    "H1_label_reuse_dose_primary": {
+      "statement": "Reducing label reuse lowers global low-rank sufficiency.",
+      "test": "Per unit, Coverage16(sharedwords) - Coverage16(pool200) > 0 in >= 17/20 units (one-sided sign test, p < 0.002) and mean difference >= 0.25. Across pool5, pool20, pool80, pool200 Coverage16 decreases with M: mean per-unit Spearman rho(M, Coverage16) <= -0.6 and rho < 0 in >= 16/20 units. The rank needed to reach 50% and 80% of endpoint transfer (R50, R80; interpolated on the rank grid) increases with M in >= 16/20 units.",
+      "secondary": "letters, sharedwords and pool5 all have Coverage16 >= 0.80 in >= 15/20 units (pool5 permutes 5 reused words, so coordinate reuse is preserved)."
+    },
+    "H2_fixed_vs_open": {
+      "test": "Coverage16(letters) >= 0.80 in >= 18/20 units and Coverage16(O) <= 0.30 in >= 18/20 units; difference > 0 in 20/20."
+    },
+    "H3_digit_vs_nondigit": {
+      "test": "Coverage16(digit) - Coverage16(nondigit) >= 0.20 in every applicable unit."
+    },
+    "H4_local_dimensionality": {
+      "statement": "The decision is locally low-dimensional even where global sharing fails.",
+      "test": "readout_local transfer / endpoint transfer >= 0.70 in >= 80% of non-GATE last-layer cells, including O and pool200; and the per-unit drop from sharedwords to pool200 is smaller for readout_local than for rank16 in >= 16/20 units."
+    },
+    "H5_noise_generality": {
+      "test": "H1 and H2 directional predictions hold in each of the 5 noise units (5/5); a failure is reported as quantization-specific structure."
+    },
+    "H6_noninvasive_correction_secondary": {
+      "test": "Net non-oracle recovery (lincorr_r64 forward transfer - non-flip damage) is larger for letters than for pool200 and O in >= 15/20 units. No absolute threshold is preregistered for the size."
+    },
+    "D_depth_exploratory": {
+      "direction_stated": "The sharedwords - pool200 Coverage16 gap is present at the last layer and is not larger at earlier layers. Reported, not confirmatory."
+    }
+  },
+
+  "analysis_rules": {
+    "aggregation": "rates per (cell, task), mean over tasks within a cell (macro, as Module 11 FINAL); E1/O cells use all rows of their tasks the same way",
+    "ci": "2000 bootstrap resamples of flip rows within cell, ratio recomputed per resample",
+    "minimum_flips": "cells with < 100 flips are reported but excluded from unit-level sign tests; a unit missing a needed cell is dropped from that test and the denominator is reduced",
+    "direction": "forward (+P on Q) is primary; reverse is reported and must agree in sign for the same claims",
+    "legacy_comparison": "E2 letters v2 vs Module-11 letters v1 Coverage16 per unit is reported as a protocol-sensitivity check, not a hypothesis",
+    "no_reruns_on_result": "cells are re-run only for technical failure (OOM, timeout, node error); the same code and seeds are used"
+  },
+
+  "invalidation": {
+    "GATE_fp_fail": "any FP mismatch > 1.5% stops the analysis until the cause is found",
+    "zero_patch_fail": "a cell failing the zero-patch identity gate is invalid",
+    "requant_identity": "perturbed-side GATE mismatch > 1.5% does not invalidate Module 17 (all Module-17 cells use the same re-quantized checkpoint) but forbids pooling that condition's Module-17 numbers with Module-11 numbers"
+  }
+}

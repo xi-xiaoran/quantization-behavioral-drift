@@ -1,0 +1,13 @@
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{Two-option lettered rows} & \multicolumn{5}{c}{Open-vocabulary rows, two candidates} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-10}
+Model & PR & Top-1 & Pairwise & Cross-task & PR & Top-16 & No shared & One shared & Same pair \\
+\midrule
+Qwen-7B & 2.3 & 0.61 & 0.44 & 0.59 & 139 & 0.23 & 0.0078 & 0.091 & 0.57 \\
+Qwen-14B & 2.0 & 0.66 & 0.51 & 0.84 & 301 & 0.15 & 0.0014 & 0.061 & 0.70 \\
+Llama-8B & 1.4 & 0.82 & 0.70 & 0.93 & 238 & 0.17 & 0.0026 & 0.101 & 0.84 \\
+Mistral-7B & 1.9 & 0.69 & 0.54 & 0.54 & 147 & 0.21 & 0.0037 & 0.169 & 0.69 \\
+Nemo-12B & 1.5 & 0.81 & 0.68 & 0.79 & 247 & 0.17 & 0.0017 & 0.091 & 0.71 \\
+\bottomrule
+\end{tabular}

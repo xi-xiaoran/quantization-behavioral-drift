@@ -1,0 +1,3 @@
+analysis/out/
+__pycache__/
+*.pyc

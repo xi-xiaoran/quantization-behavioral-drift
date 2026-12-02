@@ -1,0 +1,23 @@
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Flip rate, letters} & \multicolumn{2}{c}{Cov$_{16}$, letters} & \multicolumn{2}{c}{Cov$_{16}$, open} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Model & Quantizer & Raw & Standard & Raw & Standard & Raw & Standard \\
+\midrule
+Qwen-7B & GPTQ & 0.105 & 0.086 & 0.841 & 0.914 & 0.130 & 0.150 \\
+Qwen-7B & AWQ & 0.111 & 0.074 & 0.806 & 0.979 & 0.170 & 0.175 \\
+Qwen-7B & RTN & 0.122 & 0.095 & 0.851 & 0.963 & 0.132 & 0.133 \\
+Qwen-14B & GPTQ & 0.085 & 0.072 & 0.892 & 0.957 & 0.168 & 0.165 \\
+Qwen-14B & AWQ & 0.069 & 0.059 & 0.877 & 0.936 & 0.162 & 0.166 \\
+Qwen-14B & RTN & 0.087 & 0.063 & 0.866 & 0.979 & 0.152 & 0.157 \\
+Llama-8B & GPTQ & 0.174 & 0.260 & 1.026 & 0.991 & 0.167 & 0.128 \\
+Llama-8B & AWQ & 0.162 & 0.244 & 1.009 & 0.970 & 0.146 & 0.154 \\
+Llama-8B & RTN & 0.162 & 0.201 & 0.943 & 0.994 & 0.134 & 0.133 \\
+Mistral-7B & GPTQ & 0.115 & 0.089 & 0.978 & 0.994 & 0.122 & 0.143 \\
+Mistral-7B & AWQ & 0.087 & 0.069 & 0.994 & 0.993 & 0.117 & 0.135 \\
+Mistral-7B & RTN & 0.114 & 0.088 & 0.953 & 0.989 & 0.081 & 0.127 \\
+Nemo-12B & GPTQ & 0.157 & 0.130 & 1.012 & 1.012 & 0.139 & 0.137 \\
+Nemo-12B & AWQ & 0.106 & 0.092 & 1.048 & 0.975 & 0.161 & 0.143 \\
+Nemo-12B & RTN & 0.146 & 0.105 & 0.997 & 0.992 & 0.144 & 0.166 \\
+\bottomrule
+\end{tabular}

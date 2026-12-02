@@ -1,0 +1,18 @@
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{Lettered fixed choice} & \multicolumn{3}{c}{Open vocabulary} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Model & Quantizer & vs.\ FP & Between sets & Overlap & vs.\ FP & Between sets & Overlap \\
+\midrule
+Qwen-7B & GPTQ & 10.8\% & 11.5\% & 0.55 & 18.0\% & 18.9\% & 0.61 \\
+Qwen-7B & AWQ & 9.6\% & 8.6\% & 0.60 & 18.3\% & 15.8\% & 0.69 \\
+Qwen-14B & GPTQ & 8.1\% & 8.2\% & 0.62 & 11.8\% & 12.5\% & 0.55 \\
+Qwen-14B & AWQ & 5.6\% & 5.1\% & 0.57 & 10.8\% & 9.8\% & 0.60 \\
+Llama-8B & GPTQ & 15.6\% & 17.2\% & 0.52 & 17.5\% & 19.0\% & 0.59 \\
+Llama-8B & AWQ & 15.8\% & 12.3\% & 0.66 & 12.7\% & 10.8\% & 0.65 \\
+Mistral-7B & GPTQ & 13.7\% & 14.9\% & 0.53 & 9.5\% & 10.4\% & 0.52 \\
+Mistral-7B & AWQ & 9.1\% & 8.2\% & 0.60 & 8.3\% & 7.1\% & 0.62 \\
+Nemo-12B & GPTQ & 19.5\% & 24.0\% & 0.50 & 13.1\% & 12.2\% & 0.63 \\
+Nemo-12B & AWQ & 11.5\% & 11.1\% & 0.54 & 9.0\% & 7.8\% & 0.63 \\
+\bottomrule
+\end{tabular}
